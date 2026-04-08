@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Star, Send, BookOpen, CheckCircle, Loader2 } from 'lucide-react';
+import { Star, Send, BookOpen, CheckCircle, Loader2, MessageSquarePlus } from 'lucide-react';
+import { GoogleGenAI } from "@google/genai";
 
 const SUBJECTS = [
   "Analysis and Design Algorithm",
@@ -11,6 +12,20 @@ const SUBJECTS = [
   "Universal Health and Values",
   "Mongo DB"
 ];
+
+const TEACHERS = [
+  "Padma Reddy Sir",
+  "Pavithra Mam",
+  "Luwina Mam",
+  "Nagashree Mam",
+  "Archana Mam",
+  "Bhavana Mam",
+  "Raghuvaran Sir",
+  "Sathyanarayani Mam",
+  "Amarnath Patil Sir"
+];
+
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
 export default function FeedbackForm() {
   const [form, setForm] = useState({ subject: '', teacher: '', rating: 0, masteryScore: 75, comment: '' });
@@ -23,10 +38,37 @@ export default function FeedbackForm() {
     
     setLoading(true);
     try {
+      // AI Analysis on the frontend
+      const prompt = `
+        Analyze the following student feedback for the subject "${form.subject}" taught by "${form.teacher}".
+        Rating: ${form.rating}/5
+        Mastery Score: ${form.masteryScore}%
+        Comment: "${form.comment}"
+
+        Return a JSON object with the following structure:
+        {
+          "sentiment": "Positive" | "Neutral" | "Negative",
+          "keywords": string[],
+          "suggestion": string (a helpful pedagogical suggestion for the teacher),
+          "masteryCategory": "Mastered" | "Developing" | "Needs Review"
+        }
+        Only return the JSON object, no other text.
+      `;
+
+      const aiResponse = await ai.models.generateContent({
+        model: "gemini-3-flash-preview",
+        contents: [{ parts: [{ text: prompt }] }],
+        config: {
+          responseMimeType: "application/json",
+        },
+      });
+
+      const analysis = JSON.parse(aiResponse.text || "{}");
+
       const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, analysis }),
       });
       
       if (response.ok) {
@@ -72,8 +114,8 @@ export default function FeedbackForm() {
       </AnimatePresence>
 
       <div className="flex items-center gap-4 mb-8">
-        <div className="p-3 bg-brand-100 text-brand-600 rounded-2xl">
-          <BookOpen size={24} />
+        <div className="w-14 h-14 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600 border border-brand-100">
+          <MessageSquarePlus size={28} />
         </div>
         <div>
           <h2 className="text-2xl font-bold text-slate-800 font-display">Submit Feedback</h2>
@@ -98,14 +140,18 @@ export default function FeedbackForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-slate-700 mb-2 ml-1">Teacher Name</label>
-          <input 
-            placeholder="e.g. Dr. Smith" 
-            className="w-full p-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-brand-400 focus:bg-white outline-none transition"
-            onChange={e => setForm({...form, teacher: e.target.value})} 
+          <label className="block text-sm font-semibold text-slate-700 mb-2 ml-1">Select Instructor</label>
+          <select 
+            className="w-full p-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-brand-400 focus:bg-white outline-none transition appearance-none cursor-pointer"
             value={form.teacher}
-            required 
-          />
+            onChange={e => setForm({...form, teacher: e.target.value})}
+            required
+          >
+            <option value="" disabled>Choose an instructor...</option>
+            {TEACHERS.map(teacher => (
+              <option key={teacher} value={teacher}>{teacher}</option>
+            ))}
+          </select>
         </div>
 
         <div className="bg-brand-50/50 p-6 rounded-3xl border border-brand-100">

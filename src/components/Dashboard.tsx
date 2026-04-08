@@ -1,7 +1,7 @@
 import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { motion } from 'motion/react';
-import { Brain, TrendingUp, MessageSquare, AlertCircle, Star } from 'lucide-react';
+import { Brain, TrendingUp, MessageSquare, AlertCircle, Star, Terminal } from 'lucide-react';
 
 interface FeedbackItem {
   id: string;

@@ -44,15 +44,37 @@ export default function Auth({ onLogin }: AuthProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-brand-50 p-6">
+    <div className="min-h-screen flex flex-col items-center justify-center relative p-6 overflow-hidden bg-slate-900">
+      {/* Background Gradient */}
+      <div className="absolute inset-0 z-0 bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900" />
+      <div className="absolute inset-0 z-0 opacity-30 bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.15),transparent_50%)]" />
+
+      {/* Institute Title */}
       <motion.div 
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: -30 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full bg-white rounded-[2.5rem] shadow-2xl p-10 border border-brand-100"
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className="relative z-10 mb-10 text-center px-4 flex flex-col md:flex-row items-center justify-center gap-6"
+      >
+        <div className="flex flex-col items-center md:items-start">
+          <h2 className="text-white text-2xl md:text-5xl font-black tracking-[0.15em] font-display drop-shadow-[0_5px_15px_rgba(0,0,0,0.5)] uppercase leading-tight">
+            SAI VIDYA INSTITUTE<br className="hidden md:block" /> OF TECHNOLOGY
+          </h2>
+          <div className="h-1.5 w-32 bg-brand-500 mt-4 rounded-full shadow-[0_0_20px_rgba(14,165,233,0.9)]" />
+        </div>
+      </motion.div>
+
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="max-w-md w-full bg-white/95 backdrop-blur-md rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.3)] p-10 border border-white/20 relative z-10"
       >
         <div className="text-center mb-10">
-          <div className="w-16 h-16 bg-brand-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-brand-200 mx-auto mb-6">
-            <GraduationCap size={32} />
+          <div className="mb-6">
+            <p className="text-[10px] font-bold text-brand-600 tracking-[0.2em] uppercase">
+              Sai Vidya Institute of Technology
+            </p>
           </div>
           <h1 className="text-3xl font-bold text-slate-800 font-display">
             {isLogin ? 'Welcome Back' : 'Create Account'}

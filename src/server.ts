@@ -1,7 +1,6 @@
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
-import { GoogleGenAI } from "@google/genai";
 import cors from "cors";
 
 async function startServer() {
@@ -14,10 +13,6 @@ async function startServer() {
   // In-memory storage for feedback and users
   const feedbackStore: any[] = [];
   const users: any[] = [];
-
-  // Gemini AI Setup
-  const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
-  const model = (genAI as any).getGenerativeModel({ model: "gemini-1.5-flash" });
 
   // Auth Routes
   app.post("/api/signup", (req, res) => {
@@ -41,33 +36,9 @@ async function startServer() {
 
   // API Routes
   app.post("/api/feedback", async (req, res) => {
-    const { subject, teacher, rating, masteryScore, comment } = req.body;
+    const { subject, teacher, rating, masteryScore, comment, analysis } = req.body;
 
     try {
-      const prompt = `
-        Analyze the following student feedback for the subject "${subject}" taught by "${teacher}".
-        Rating: ${rating}/5
-        Mastery Score: ${masteryScore}%
-        Comment: "${comment}"
-
-        Return a JSON object with the following structure:
-        {
-          "sentiment": "Positive" | "Neutral" | "Negative",
-          "keywords": string[],
-          "suggestion": string (a helpful pedagogical suggestion for the teacher),
-          "masteryCategory": "Mastered" | "Developing" | "Needs Review"
-        }
-        Only return the JSON object, no other text.
-      `;
-
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      const text = response.text();
-      
-      // Clean up the response if it contains markdown code blocks
-      const jsonStr = text.replace(/```json|```/g, "").trim();
-      const analysis = JSON.parse(jsonStr);
-
       const newFeedback = {
         id: Date.now().toString(),
         subject,
@@ -82,8 +53,8 @@ async function startServer() {
       feedbackStore.push(newFeedback);
       res.status(201).json(newFeedback);
     } catch (error) {
-      console.error("AI Analysis Error:", error);
-      res.status(500).json({ error: "Failed to analyze feedback" });
+      console.error("Feedback Storage Error:", error);
+      res.status(500).json({ error: "Failed to store feedback" });
     }
   });
 
